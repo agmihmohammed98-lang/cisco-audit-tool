@@ -7,6 +7,7 @@ It connects to the Catalyst Center Intent API and the ISE ERS, OpenAPI and MnT A
 > **Status: early stage (v0.1).** Works end to end: collection, 7 audit rules, Excel and PDF reports, and a Streamlit dashboard, all covered by offline tests. It has been tested against fictional demo data, not yet against many real deployments. Feedback is welcome.
 
 [![tests](https://github.com/agmihmohammed98-lang/cisco-audit-tool/actions/workflows/tests.yml/badge.svg)](https://github.com/agmihmohammed98-lang/cisco-audit-tool/actions/workflows/tests.yml)
+[![PyPI](https://img.shields.io/pypi/v/cisco-audit-tool)](https://pypi.org/project/cisco-audit-tool/)
 
 **Try it in 30 seconds, no Cisco gear needed:**
 
@@ -50,7 +51,7 @@ Audit tools often run with admin credentials on production controllers. This too
 
 ## Installation
 
-From PyPI (first upload pending: until then, use the "From source" steps below):
+From PyPI:
 
 ```bash
 python -m venv .venv
