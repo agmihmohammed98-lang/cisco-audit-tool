@@ -6,12 +6,14 @@ It connects to the Catalyst Center Intent API and the ISE ERS, OpenAPI and MnT A
 
 > **Status: early stage (v0.1).** Works end to end: collection, 7 audit rules, Excel and PDF reports, and a Streamlit dashboard, all covered by offline tests. It has been tested against fictional demo data, not yet against many real deployments. Feedback is welcome.
 
+[![tests](https://github.com/agmihmohammed98-lang/cisco-audit-tool/actions/workflows/tests.yml/badge.svg)](https://github.com/agmihmohammed98-lang/cisco-audit-tool/actions/workflows/tests.yml)
+
 **Try it in 30 seconds, no Cisco gear needed:**
 
 ```bash
-pip install -r requirements.txt
-python audit.py --demo          # Excel and PDF reports in reports/
-streamlit run dashboard.py      # dashboard, "Demo data" is preselected
+pip install "cisco-audit-tool[dashboard]"
+cisco-audit --demo            # Excel and PDF reports in ./reports
+cisco-audit-dashboard         # dashboard, "Demo data" is preselected
 ```
 
 ## Audit rules
@@ -26,7 +28,7 @@ streamlit run dashboard.py      # dashboard, "Demo data" is preselected
 | `dnac_missing_in_ise` | MEDIUM | **Cross-check:** device managed by Catalyst Center but not defined in ISE (no RADIUS/TACACS+). ISE subnets are taken into account. |
 | `ise_stale_nad` | LOW | **Cross-check:** ISE network device (single host) unknown to Catalyst Center, possibly decommissioned |
 
-Rules are plain Python functions in [`core/rules.py`](core/rules.py) that take a snapshot and return findings, so adding one only takes a few lines.
+Rules are plain Python functions in [`cisco_audit_tool/rules.py`](cisco_audit_tool/rules.py) that take a snapshot and return findings, so adding one only takes a few lines.
 
 ## Why read-only matters
 
@@ -48,14 +50,31 @@ Audit tools often run with admin credentials on production controllers. This too
 
 ## Installation
 
+From PyPI (first upload pending: until then, use the "From source" steps below):
+
 ```bash
-git clone https://github.com/<your-account>/cisco-audit-tool.git
-cd cisco-audit-tool
 python -m venv .venv
 # Windows: .venv\Scripts\activate   |   Linux/macOS: source .venv/bin/activate
-pip install -r requirements.txt
+pip install cisco-audit-tool              # CLI and reports
+pip install "cisco-audit-tool[dashboard]" # + Streamlit dashboard
+```
+
+Then create a working folder with a `.env` file, using [`.env.example`](.env.example) as a template. The tool reads `.env` and writes `data/` and `reports/` in the **current directory**. Set `CISCO_AUDIT_HOME` to use another folder.
+
+From source:
+
+```bash
+git clone https://github.com/agmihmohammed98-lang/cisco-audit-tool.git
+cd cisco-audit-tool
+pip install -e ".[dashboard]"
 cp .env.example .env      # then fill in URLs and credentials
 ```
+
+| Command | From a git clone |
+|---|---|
+| `cisco-audit` | `python audit.py` |
+| `cisco-audit-check` | `python check_env.py` |
+| `cisco-audit-dashboard` | `streamlit run dashboard.py` |
 
 ## Usage
 
@@ -92,9 +111,9 @@ This checks the Python version, the installed packages and the `.env` file. It a
 Use the clients from Python:
 
 ```python
-from core.config import load_settings
-from core.dnac import DnacClient
-from core.ise import IseClient
+from cisco_audit_tool.config import load_settings
+from cisco_audit_tool.dnac import DnacClient
+from cisco_audit_tool.ise import IseClient
 
 s = load_settings()
 dnac = DnacClient(s.dnac, s.ca_bundle, s.timeout)
@@ -140,7 +159,7 @@ All settings come from `.env` (see `.env.example`):
 - [ ] More data: sites, interfaces, ISE endpoints, policy sets, certificate expiry
 - [ ] More rules: end-of-life software, ISE certificate expiry, unused policy sets
 - [ ] Trend comparison between two snapshots
-- [ ] PyPI package (`pip install cisco-audit-tool`)
+- [x] PyPI package (`pip install cisco-audit-tool`) and CI on Linux/Windows, Python 3.10–3.13
 
 ## Contributing
 

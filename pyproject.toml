@@ -1,0 +1,46 @@
+[build-system]
+requires = ["setuptools>=69", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "cisco-audit-tool"
+version = "0.1.1"
+description = "Read-only audit toolkit for Cisco Catalyst Center (DNA Center) and Cisco ISE: inventory, audit rules, Excel/PDF reports, dashboard."
+readme = "README.md"
+requires-python = ">=3.10"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "Mohammed Agmih" }]
+keywords = ["cisco", "ise", "catalyst-center", "dnac", "dna-center", "network-automation", "audit", "netdevops"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: System Administrators",
+    "Intended Audience :: Telecommunications Industry",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Topic :: System :: Networking :: Monitoring",
+]
+dependencies = [
+    "requests>=2.32",
+    "truststore>=0.10",
+    "python-dotenv>=1.0",
+    "pandas>=2.3",
+    "openpyxl>=3.1",
+    "reportlab>=4.2",
+]
+
+[project.optional-dependencies]
+dashboard = ["streamlit>=1.50", "plotly>=6.0"]
+
+[project.scripts]
+cisco-audit = "cisco_audit_tool.cli:main"
+cisco-audit-check = "cisco_audit_tool.check_env:main"
+cisco-audit-dashboard = "cisco_audit_tool.dashboard_launcher:main"
+
+[project.urls]
+Homepage = "https://github.com/agmihmohammed98-lang/cisco-audit-tool"
+Issues = "https://github.com/agmihmohammed98-lang/cisco-audit-tool/issues"
+Changelog = "https://github.com/agmihmohammed98-lang/cisco-audit-tool/releases"
+
+[tool.setuptools.packages.find]
+include = ["cisco_audit_tool*"]

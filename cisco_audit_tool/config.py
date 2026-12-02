@@ -7,7 +7,8 @@ from pathlib import Path
 
 from dotenv import load_dotenv
 
-BASE_DIR = Path(__file__).resolve().parent.parent
+# Working folder holding .env, data/ and reports/: current directory, or CISCO_AUDIT_HOME.
+BASE_DIR = Path(os.getenv("CISCO_AUDIT_HOME") or Path.cwd()).resolve()
 ENV_FILE = BASE_DIR / ".env"
 
 

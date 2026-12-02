@@ -7,13 +7,13 @@ from unittest import mock
 
 from openpyxl import load_workbook
 
-import audit
-from core import collect as col
-from core.config import Platform, Settings
-from core.demo import demo_snapshot
-from core.http import ApiError
-from core.report import excel_bytes, pdf_bytes
-from core.rules import run_rules, summarize
+from cisco_audit_tool import cli as audit
+from cisco_audit_tool import collect as col
+from cisco_audit_tool.config import Platform, Settings
+from cisco_audit_tool.demo import demo_snapshot
+from cisco_audit_tool.http import ApiError
+from cisco_audit_tool.report import excel_bytes, pdf_bytes
+from cisco_audit_tool.rules import run_rules, summarize
 
 
 def by_rule(findings):

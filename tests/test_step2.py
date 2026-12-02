@@ -4,10 +4,10 @@ from unittest import mock
 
 import requests
 
-from core.config import Platform
-from core.dnac import DnacClient
-from core.http import ApiError, ReadOnlySession, ReadOnlyViolation
-from core.ise import IseClient
+from cisco_audit_tool.config import Platform
+from cisco_audit_tool.dnac import DnacClient
+from cisco_audit_tool.http import ApiError, ReadOnlySession, ReadOnlyViolation
+from cisco_audit_tool.ise import IseClient
 
 P_DNAC = Platform("Catalyst Center", "https://dnac.example.com", "user", "S3cret!")
 P_ISE = Platform("ISE", "https://ise.example.com", "user", "S3cret!")
