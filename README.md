@@ -4,7 +4,29 @@
 
 It connects to the Catalyst Center Intent API and the ISE ERS, OpenAPI and MnT APIs, collects inventory and configuration data, and is designed to produce audit reports (Excel, PDF and a Streamlit dashboard) **without ever changing anything on the network**.
 
-> **Status: early stage.** The API clients, the read-only safety layer and the environment check are done and tested. The reports and the dashboard are in progress (see [Roadmap](#roadmap)).
+> **Status: early stage (v0.1).** Works end to end: collection, 7 audit rules, Excel and PDF reports, and a Streamlit dashboard, all covered by offline tests. It has been tested against fictional demo data, not yet against many real deployments. Feedback is welcome.
+
+**Try it in 30 seconds, no Cisco gear needed:**
+
+```bash
+pip install -r requirements.txt
+python audit.py --demo          # Excel and PDF reports in reports/
+streamlit run dashboard.py      # dashboard, "Demo data" is preselected
+```
+
+## Audit rules
+
+| Rule | Severity | What it detects |
+|---|---|---|
+| `dnac_unreachable` | HIGH | Catalyst Center device not reachable (with the failure reason) |
+| `dnac_not_managed` | MEDIUM | Reachable device whose inventory collection is failing |
+| `dnac_software_drift` | MEDIUM | Device running a different version from most devices of the same platform (stacks are handled) |
+| `ise_node_status` | HIGH | ISE node not `Connected` |
+| `ise_admin_redundancy` | LOW | No Secondary Admin node in the deployment |
+| `dnac_missing_in_ise` | MEDIUM | **Cross-check:** device managed by Catalyst Center but not defined in ISE (no RADIUS/TACACS+). ISE subnets are taken into account. |
+| `ise_stale_nad` | LOW | **Cross-check:** ISE network device (single host) unknown to Catalyst Center, possibly decommissioned |
+
+Rules are plain Python functions in [`core/rules.py`](core/rules.py) that take a snapshot and return findings, so adding one only takes a few lines.
 
 ## Why read-only matters
 
@@ -36,6 +58,28 @@ cp .env.example .env      # then fill in URLs and credentials
 ```
 
 ## Usage
+
+### Run an audit
+
+```bash
+python audit.py                       # live read-only collection using .env, then rules and reports
+python audit.py --snapshot data/snapshot_live_XXXX.json   # re-audit a saved snapshot offline
+python audit.py --formats pdf         # only the PDF report
+python audit.py --ise-device-limit 200  # cap ISE device detail calls (1 GET per device)
+python audit.py --fail-on high        # exit code 1 if a HIGH finding exists (cron/CI)
+```
+
+Each run saves a JSON snapshot in `data/` and writes the reports in `reports/`. Both folders are git-ignored, because they contain your inventory.
+
+### Dashboard
+
+```bash
+streamlit run dashboard.py
+```
+
+The dashboard only reads the snapshots and never calls the Cisco APIs. It shows KPIs, findings with a severity filter, reachability, software versions per platform and the ISE inventory, and offers Excel and PDF downloads.
+
+### Check the environment
 
 Check the environment, which makes no API calls and uses no credentials:
 
@@ -89,10 +133,14 @@ All settings come from `.env` (see `.env.example`):
 
 - [x] Environment and TLS check
 - [x] Read-only API clients (Catalyst Center, ISE) with offline tests
-- [ ] Inventory collection: devices, software versions, sites, ISE nodes, endpoints, policies
-- [ ] Audit rules: outdated software, unreachable devices, inconsistent profiles…
-- [ ] Excel and PDF reports
-- [ ] Streamlit dashboard
+- [x] Inventory collection: Catalyst Center devices, ISE nodes, ISE network devices
+- [x] 7 audit rules, including Catalyst Center and ISE cross-checks
+- [x] Excel and PDF reports
+- [x] Streamlit dashboard and demo mode
+- [ ] More data: sites, interfaces, ISE endpoints, policy sets, certificate expiry
+- [ ] More rules: end-of-life software, ISE certificate expiry, unused policy sets
+- [ ] Trend comparison between two snapshots
+- [ ] PyPI package (`pip install cisco-audit-tool`)
 
 ## Contributing
 
